@@ -1,0 +1,51 @@
+---
+import type { SiteContent } from '../i18n/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { standards } = content;
+---
+
+<section id="standards" class="border-b border-rule px-6 py-20 lg:px-12 lg:py-24">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-3">
+      <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
+        {standards.eyebrow}
+      </div>
+      <h2 class="mask-reveal mt-3 text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+        {standards.heading}
+      </h2>
+      <p class="mt-4 text-xs leading-relaxed text-ink-muted">
+        {standards.lead}
+      </p>
+    </div>
+
+    <div class="grid border-t border-rule md:grid-cols-3 md:border-t-0 lg:col-span-9">
+      {
+        standards.rules.map((rule, idx) => (
+          <div
+            class={`fade-rule flex flex-col justify-between py-8 md:py-0 ${
+              idx > 0
+                ? 'border-t border-rule md:border-t-0 md:border-l md:pl-8'
+                : ''
+            } ${idx < standards.rules.length - 1 ? 'md:pr-8' : ''}`}
+          >
+            <div>
+              <div class="font-mono text-[11px] text-accent">{rule.code}</div>
+              <h3 class="mt-5 text-base font-medium tracking-[-0.01em] text-ink">
+                {rule.title}
+              </h3>
+              <p class="mt-3 text-[13px] leading-relaxed text-ink-muted">
+                {rule.body}
+              </p>
+            </div>
+            <div class="rule-draw mt-8 h-px w-10 bg-rule-strong"></div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,100 @@
+---
+import type { SiteContent } from '../i18n/content';
+import Logo from './Logo.astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { index, footer } = content;
+---
+
+<footer>
+  <!-- Compact Hairline Index Ledger -->
+  <div id="index" class="border-b border-rule px-6 py-14 lg:px-12">
+    <div class="grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
+          {index.label}
+        </span>
+      </div>
+      <div class="divide-y divide-rule border-t border-b border-rule lg:col-span-9">
+        {
+          index.entries.map((entry) => {
+            const row = (
+              <div class="grid gap-2 py-3.5 transition-colors hover:bg-surface sm:px-2 md:grid-cols-12 md:items-center">
+                <div class="md:col-span-5">
+                  <span class="font-mono text-[12px] font-medium text-ink">
+                    {entry.name}
+                  </span>
+                  {entry.href && (
+                    <span class="ml-1.5 font-mono text-[11px] text-accent" aria-hidden="true">↗</span>
+                  )}
+                </div>
+                <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] md:col-span-3">
+                  <span class="text-ink-muted">{entry.area}</span>
+                  <span
+                    class={
+                      entry.kind === 'public'
+                        ? 'text-accent'
+                        : entry.kind === 'upstream'
+                          ? 'text-ink'
+                          : 'text-ink-dim'
+                    }
+                  >
+                    {entry.role}
+                  </span>
+                </div>
+                <p class="text-xs text-ink-dim md:col-span-4">
+                  {entry.desc}
+                </p>
+              </div>
+            );
+
+            return entry.href ? (
+              <a href={entry.href} target="_blank" rel="noopener noreferrer" class="block">
+                {row}
+              </a>
+            ) : (
+              <div>{row}</div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Footer with Parent Organization -->
+  <div class="flex flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-12">
+    <div class="flex items-center gap-3">
+      <Logo size={24} idPrefix="footer" />
+      <p class="text-xs text-ink-muted">{footer.summary}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-5 font-mono text-[11px] text-ink-dim">
+      <span>
+        {footer.parentPrefix}{' '}
+        <a
+          href={footer.parentHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink transition-colors hover:text-accent"
+        >
+          {footer.parentName} ↗
+        </a>
+      </span>
+      <span class="h-3 w-px bg-rule" aria-hidden="true"></span>
+      <a
+        href="https://github.com/noegenesis-lab"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-ink"
+      >
+        {footer.github}
+      </a>
+      <span class="h-3 w-px bg-rule" aria-hidden="true"></span>
+      <span>{footer.copyright}</span>
+    </div>
+  </div>
+</footer>

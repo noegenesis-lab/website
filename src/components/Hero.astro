@@ -1,0 +1,398 @@
+---
+import type { SiteContent } from '../i18n/content';
+import Logo from './Logo.astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { hero } = content;
+const taglineSentences = hero.tagline.includes('。')
+  ? hero.tagline
+      .split('。')
+      .filter(Boolean)
+      .map((s) => `${s}。`)
+  : [hero.tagline];
+---
+
+<section id="top" class="relative border-b border-rule">
+  <div class="grid lg:min-h-[min(calc(100vh-3.5rem),760px)] lg:grid-cols-12">
+    <!-- Left Monumental Identity -->
+    <div class="flex flex-col justify-center border-b border-rule px-6 py-16 lg:col-span-7 lg:border-r lg:border-b-0 lg:px-16 lg:py-20">
+      <div class="max-w-2xl">
+        <div class="flex items-center gap-5">
+          <Logo size={68} idPrefix="hero" class="hidden sm:block" />
+          <div>
+            <h1 class="text-4xl font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:text-[4.25rem] lg:leading-[1.04]">
+              {hero.wordmark}
+            </h1>
+            <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
+              {hero.subline}
+            </p>
+          </div>
+        </div>
+
+        <blockquote class="mt-12 border-l border-accent pl-5">
+          <p class="font-serif text-[1.22rem] leading-[1.72] italic text-ink sm:text-[1.4rem]">
+            “{
+              taglineSentences.map((sentence, idx) => (
+                <>
+                  {sentence}
+                  {idx < taglineSentences.length - 1 && <br />}
+                </>
+              ))
+            }”
+          </p>
+        </blockquote>
+
+        <div class="mt-12 flex flex-wrap items-center gap-8">
+          <a
+            href="#research"
+            class="group inline-flex items-center gap-2.5 border-b border-accent pb-1 text-sm font-medium text-ink transition-colors hover:text-accent"
+          >
+            <span>{hero.primaryCta}</span>
+            <span class="text-accent transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+          <a
+            href="https://github.com/noegenesis-lab"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-b border-transparent pb-1 text-sm text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+          >
+            {hero.secondaryCta} ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Flush Phase-Space Instrument (opaque backing prevents visual collision with background manifold) -->
+    <div class="flex flex-col bg-[#050506] lg:col-span-5">
+      <div id="phase-parallax" class="relative flex-1 min-h-[360px] w-full overflow-hidden lg:min-h-0">
+        <canvas
+          id="phase-canvas"
+          class="h-full w-full cursor-crosshair"
+          data-contracting={hero.regimeContracting}
+          data-critical={hero.regimeCritical}
+          data-divergent={hero.regimeDivergent}
+          aria-label="Phase field"
+        ></canvas>
+
+        <button
+          id="phase-toggle"
+          type="button"
+          data-label-pause={hero.pauseLabel}
+          data-label-resume={hero.resumeLabel}
+          class="absolute top-4 left-5 font-mono text-[10px] tracking-[0.12em] text-ink-dim transition-colors hover:text-accent"
+        >
+          [{hero.pauseLabel}]
+        </button>
+
+        <div
+          id="phase-regime"
+          class="pointer-events-none absolute top-4 right-5 font-mono text-[10px] tracking-[0.14em] text-accent transition-colors"
+        >
+          {hero.regimeContracting}
+        </div>
+      </div>
+
+      <div class="border-t border-rule px-6 py-4">
+        <div class="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.1em]">
+          <label for="phase-gain" class="text-ink-dim">μ</label>
+          <span id="phase-readout" class="tabular-nums text-ink-muted">+0.52</span>
+        </div>
+        <input
+          id="phase-gain"
+          type="range"
+          min="-0.6"
+          max="1.0"
+          step="0.01"
+          value="0.52"
+          class="osc-slider w-full"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    classifyRegime,
+    computeVelocity,
+    createParticle,
+    limitCycleRadius,
+    type PhaseParticle,
+    type PointerPerturbation,
+    stepParticle,
+  } from '../lib/phase-field';
+
+  const canvas = document.getElementById('phase-canvas') as HTMLCanvasElement | null;
+  const slider = document.getElementById('phase-gain') as HTMLInputElement | null;
+  const toggleBtn = document.getElementById('phase-toggle') as HTMLButtonElement | null;
+  const regimeEl = document.getElementById('phase-regime');
+  const readoutEl = document.getElementById('phase-readout');
+
+  if (canvas && slider && toggleBtn) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const labels = {
+        contracting: canvas.dataset.contracting || 'Contracting',
+        critical: canvas.dataset.critical || 'Critical',
+        divergent: canvas.dataset.divergent || 'Oscillatory',
+      };
+
+      let targetGain = Number.parseFloat(slider.value);
+      let gain = targetGain;
+      let running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0;
+      let height = 0;
+      let rafId = 0;
+      let angle = 0;
+
+      const pointer: PointerPerturbation = { active: false, x: 0, y: 0 };
+      const particles: PhaseParticle[] = Array.from({ length: 84 }, () =>
+        createParticle(Math.random, true),
+      );
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointermove', (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const scale = Math.min(rect.width, rect.height) * 0.35;
+        pointer.x = (ev.clientX - rect.left - rect.width / 2) / scale;
+        pointer.y = -(ev.clientY - rect.top - rect.height / 2) / scale;
+        pointer.active = true;
+      });
+      canvas.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      const updateStatus = () => {
+        if (readoutEl) {
+          const sign = targetGain >= 0 ? '+' : '';
+          readoutEl.textContent = `${sign}${targetGain.toFixed(2)}`;
+        }
+        if (regimeEl) {
+          const regime = classifyRegime(targetGain);
+          regimeEl.textContent = labels[regime];
+          regimeEl.style.color =
+            regime === 'contracting'
+              ? '#7cc6d4'
+              : regime === 'critical'
+                ? '#eceae4'
+                : '#939089';
+        }
+      };
+
+      const drawFrame = (dt: number) => {
+        if (dt > 0) {
+          gain += (targetGain - gain) * 0.09;
+        }
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const scale = Math.min(width, height) * 0.35;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const regime = classifyRegime(gain);
+        const rgb =
+          regime === 'contracting'
+            ? '124, 198, 212'
+            : regime === 'critical'
+              ? '236, 234, 228'
+              : '165, 162, 155';
+
+        ctx.strokeStyle = 'rgba(236, 234, 228, 0.08)';
+        ctx.lineWidth = 0.8;
+        for (const frac of [0.36, 0.72, 1.08, 1.4]) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, scale * frac, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(width, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, height);
+        ctx.stroke();
+
+        const rLimit = limitCycleRadius(gain);
+        if (rLimit !== null) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(124, 198, 212, 0.5)';
+          ctx.setLineDash([3, 5]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, scale * rLimit, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = 'rgba(236, 234, 228, 0.14)';
+        ctx.lineWidth = 0.85;
+        const gridN = 8;
+        for (let i = 0; i <= gridN; i++) {
+          for (let j = 0; j <= gridN; j++) {
+            const gx = -1.25 + (2.5 * i) / gridN;
+            const gy = -1.25 + (2.5 * j) / gridN;
+            const r = Math.hypot(gx, gy);
+            if (r < 0.2 || r > 1.38) continue;
+            const { vx, vy } = computeVelocity(gx, gy, gain, pointer);
+            const mag = Math.hypot(vx, vy) || 1;
+            const len = 7;
+            const sx = cx + gx * scale;
+            const sy = cy - gy * scale;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + (vx / mag) * len, sy - (vy / mag) * len);
+            ctx.stroke();
+          }
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p =
+            dt > 0
+              ? stepParticle(particles[i], gain, dt, pointer)
+              : particles[i];
+          particles[i] = p;
+
+          if (p.history.length > 2) {
+            const head = p.history[p.history.length - 1];
+            const tail = p.history[0];
+            const grad = ctx.createLinearGradient(
+              cx + tail.x * scale,
+              cy - tail.y * scale,
+              cx + head.x * scale,
+              cy - head.y * scale,
+            );
+            grad.addColorStop(0, `rgba(${rgb}, 0)`);
+            grad.addColorStop(1, `rgba(${rgb}, 0.56)`);
+            ctx.beginPath();
+            for (let k = 0; k < p.history.length; k++) {
+              const hx = cx + p.history[k].x * scale;
+              const hy = cy - p.history[k].y * scale;
+              if (k === 0) ctx.moveTo(hx, hy);
+              else ctx.lineTo(hx, hy);
+            }
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+
+          const px = cx + p.x * scale;
+          const py = cy - p.y * scale;
+          ctx.fillStyle = '#eceae4';
+          ctx.fillRect(px - 1, py - 1, 2, 2);
+        }
+
+        if (dt > 0) angle += dt * 0.22;
+        const nodes = [
+          { label: 'MEMORY', offset: 0 },
+          { label: 'LOGIC', offset: (Math.PI * 2) / 3 },
+          { label: 'COMPUTE', offset: (Math.PI * 4) / 3 },
+        ];
+        const orbitR = scale * 0.64;
+        for (const node of nodes) {
+          const a = angle + node.offset;
+          const nx = cx + Math.cos(a) * orbitR;
+          const ny = cy + Math.sin(a) * orbitR;
+          ctx.strokeStyle = 'rgba(236, 234, 228, 0.14)';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+
+          ctx.fillStyle = '#050506';
+          ctx.strokeStyle = '#eceae4';
+          ctx.lineWidth = 1.1;
+          ctx.fillRect(nx - 3, ny - 3, 6, 6);
+          ctx.strokeRect(nx - 3, ny - 3, 6, 6);
+
+          ctx.font = '400 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#eceae4';
+          const onRight = Math.cos(a) >= 0;
+          ctx.textAlign = onRight ? 'left' : 'right';
+          ctx.fillText(node.label, nx + (onRight ? 8 : -8), ny + 3.5);
+        }
+        ctx.textAlign = 'left';
+
+        if (pointer.active) {
+          const px = cx + pointer.x * scale;
+          const py = cy - pointer.y * scale;
+          ctx.strokeStyle = 'rgba(124, 198, 212, 0.5)';
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(px - 10, py);
+          ctx.lineTo(px + 10, py);
+          ctx.moveTo(px, py - 10);
+          ctx.lineTo(px, py + 10);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#050506';
+        ctx.strokeStyle = `rgb(${rgb})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 6);
+        ctx.lineTo(cx + 6, cy);
+        ctx.lineTo(cx, cy + 6);
+        ctx.lineTo(cx - 6, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      const loop = () => {
+        drawFrame(0.016);
+        if (running) {
+          rafId = requestAnimationFrame(loop);
+        }
+      };
+
+      slider.addEventListener('input', () => {
+        targetGain = Number.parseFloat(slider.value);
+        updateStatus();
+        if (!running) {
+          gain = targetGain;
+          drawFrame(0);
+        }
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        running = !running;
+        toggleBtn.textContent = `[${
+          running
+            ? toggleBtn.dataset.labelPause || 'Pause'
+            : toggleBtn.dataset.labelResume || 'Resume'
+        }]`;
+        if (running) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          cancelAnimationFrame(rafId);
+        }
+      });
+
+      updateStatus();
+      if (running) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        toggleBtn.textContent = `[${toggleBtn.dataset.labelResume || 'Resume'}]`;
+        for (let i = 0; i < 32; i++) drawFrame(0.02);
+      }
+    }
+  }
+</script>

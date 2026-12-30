@@ -1,0 +1,72 @@
+---
+import type { SiteContent } from '../i18n/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { trajectory } = content;
+---
+
+<section id="roadmap" class="border-b border-rule px-6 py-20 lg:px-12 lg:py-24">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-3">
+      <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
+        {trajectory.eyebrow}
+      </div>
+      <h2 class="mask-reveal mt-3 text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+        {trajectory.heading}
+      </h2>
+      <p class="mt-4 text-xs leading-relaxed text-ink-muted">
+        {trajectory.lead}
+      </p>
+    </div>
+
+    <div class="divide-y divide-rule border-t border-b border-rule lg:col-span-9">
+      {
+        trajectory.phases.map((phase) => (
+          <div class="fade-rule grid gap-5 py-8 md:grid-cols-12">
+            <div class="md:col-span-3">
+              <div class="flex items-center gap-2.5 font-mono text-xs">
+                <span
+                  class={`h-1.5 w-1.5 ${
+                    phase.state === 'active'
+                      ? 'bg-accent'
+                      : phase.state === 'queued'
+                        ? 'bg-ink-muted'
+                        : 'border border-ink-dim'
+                  }`}
+                ></span>
+                <span class="text-ink">{phase.phase}</span>
+              </div>
+              <div
+                class={`mt-1.5 pl-4 font-mono text-[10px] uppercase tracking-[0.14em] ${
+                  phase.state === 'active' ? 'text-accent' : 'text-ink-dim'
+                }`}
+              >
+                {phase.stateLabel}
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <h3 class="text-base font-medium text-ink">{phase.name}</h3>
+              <p class="mt-2 text-xs leading-relaxed text-ink-muted">
+                {phase.summary}
+              </p>
+            </div>
+
+            <ul class="space-y-2 md:col-span-5 md:pl-4">
+              {phase.items.map((item) => (
+                <li class="flex items-start gap-2.5 text-xs leading-snug text-ink-muted">
+                  <span class="mt-[7px] h-px w-2 shrink-0 bg-ink-dim"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

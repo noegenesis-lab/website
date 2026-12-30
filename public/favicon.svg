@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ECEAE4">
+  <rect width="64" height="64" fill="#08080A"/>
+  <defs>
+    <clipPath id="ng-fav-incision">
+      <path d="M -48 -48 H 48 V 48 H -48 V 4.4 H 0 V -4.4 H -48 Z"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(32 32) rotate(-45)">
+    <g clip-path="url(#ng-fav-incision)">
+      <g transform="rotate(18.434949)">
+        <path
+          fill-rule="evenodd"
+          d="M -32 3.1 C -26 .5 -22.5 .7 -21.6333 -4 A 22 22 0 0 1 21.6333 -4 C 22.5 .7 26 .5 32 3.1 Q 23 8.8 0 8.8 Q -23 8.8 -32 3.1 Z M -15.3245 4.6 A 16 16 0 1 1 15.3245 4.6 Z"
+        />
+        <path d="M 19.6967 9.8 A 22 22 0 0 1 -19.6967 9.8 L -12.6475 9.8 A 16 16 0 0 0 12.6475 9.8 Z"/>
+      </g>
+    </g>
+    <path d="M -36 0 L -17 -2.1 L -4.9 0 L -17 2.1 Z"/>
+    <circle r="2.35" fill="#7CC6D4"/>
+  </g>
+</svg>

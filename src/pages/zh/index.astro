@@ -1,0 +1,23 @@
+---
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/Hero.astro';
+import Manifesto from '../../components/Manifesto.astro';
+import Roadmap from '../../components/Roadmap.astro';
+import ThreeCogs from '../../components/ThreeCogs.astro';
+import { CONTENT } from '../../i18n/content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const content = CONTENT.zh;
+---
+
+<BaseLayout title={content.meta.title} description={content.meta.description} lang="zh">
+  <Header content={content} />
+  <main>
+    <Hero content={content} />
+    <ThreeCogs content={content} />
+    <Manifesto content={content} />
+    <Roadmap content={content} />
+  </main>
+  <Footer content={content} />
+</BaseLayout>

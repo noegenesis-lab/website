@@ -1,0 +1,54 @@
+---
+import type { SiteContent } from '../i18n/content';
+import Logo from './Logo.astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+---
+
+<header class="sticky top-0 z-50 border-b border-rule bg-void/78 backdrop-blur-sm">
+  <div class="flex h-14 items-center justify-between px-6 lg:px-12">
+    <a href="#top" class="flex items-center gap-3 transition-opacity hover:opacity-80">
+      <Logo size={26} idPrefix="header" />
+      <span class="text-[13px] font-medium tracking-[0.04em] text-ink">
+        {content.nav.brand}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-9 md:flex">
+      <a href="#research" class="text-xs tracking-[0.06em] text-ink-muted transition-colors hover:text-ink">
+        {content.nav.research}
+      </a>
+      <a href="#standards" class="text-xs tracking-[0.06em] text-ink-muted transition-colors hover:text-ink">
+        {content.nav.standards}
+      </a>
+      <a href="#roadmap" class="text-xs tracking-[0.06em] text-ink-muted transition-colors hover:text-ink">
+        {content.nav.trajectory}
+      </a>
+      <a href="#index" class="text-xs tracking-[0.06em] text-ink-muted transition-colors hover:text-ink">
+        {content.nav.index}
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-5">
+      <a
+        href={content.nav.switchHref}
+        class="font-mono text-[11px] tracking-[0.08em] text-ink-muted transition-colors hover:text-accent"
+      >
+        {content.nav.switchLabel}
+      </a>
+      <span class="h-3 w-px bg-rule" aria-hidden="true"></span>
+      <a
+        href="https://github.com/noegenesis-lab"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs tracking-[0.04em] text-ink transition-colors hover:text-accent"
+      >
+        {content.nav.github} ↗
+      </a>
+    </div>
+  </div>
+</header>

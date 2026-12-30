@@ -1,0 +1,77 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+  idPrefix?: string;
+}
+
+const { size = 40, class: className = '', idPrefix = 'ng' } = Astro.props;
+const isSmall = size <= 28;
+const clipId = `${idPrefix}-incision-${isSmall ? 'sm' : 'lg'}`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  fill="currentColor"
+  class={`logo-mark shrink-0 text-ink ${className}`}
+  role="img"
+  aria-label="NoeGenesis Lab"
+>
+  <defs>
+    {
+      isSmall ? (
+        <clipPath id={clipId}>
+          <path d="M -48 -48 H 48 V 48 H -48 V 4.4 H 0 V -4.4 H -48 Z" />
+        </clipPath>
+      ) : (
+        <clipPath id={clipId}>
+          <path d="M -48 -48 H 48 V 48 H -48 V 2.05 H 0 V -2.05 H -48 Z" />
+        </clipPath>
+      )
+    }
+  </defs>
+
+  <g transform="translate(32 32) rotate(-45)">
+    {
+      isSmall ? (
+        <>
+          <g clip-path={`url(#${clipId})`}>
+            <g transform="rotate(18.434949)">
+              <path
+                fill-rule="evenodd"
+                d="M -32 3.1 C -26 .5 -22.5 .7 -21.6333 -4 A 22 22 0 0 1 21.6333 -4 C 22.5 .7 26 .5 32 3.1 Q 23 8.8 0 8.8 Q -23 8.8 -32 3.1 Z M -15.3245 4.6 A 16 16 0 1 1 15.3245 4.6 Z"
+              />
+              <path d="M 19.6967 9.8 A 22 22 0 0 1 -19.6967 9.8 L -12.6475 9.8 A 16 16 0 0 0 12.6475 9.8 Z" />
+            </g>
+          </g>
+          <path class="ng-ray" d="M -36 0 L -17 -2.1 L -4.9 0 L -17 2.1 Z" />
+          <circle class="ng-core" r="2.35" />
+        </>
+      ) : (
+        <>
+          <g clip-path={`url(#${clipId})`}>
+            <g transform="rotate(18.434949)">
+              <path
+                fill-rule="evenodd"
+                d="M -32 2.6 C -26 .5 -22.5 .7 -21.6333 -4 A 22 22 0 0 1 21.6333 -4 C 22.5 .7 26 .5 32 2.6 Q 23 6.8 0 6.8 Q -23 6.8 -32 2.6 Z M -16.6864 3.25 A 17 17 0 1 1 16.6864 3.25 Z"
+              />
+              <path d="M 20.5327 7.9 A 22 22 0 0 1 -20.5327 7.9 L -15.0529 7.9 A 17 17 0 0 0 15.0529 7.9 Z" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width=".88"
+                stroke-linecap="butt"
+                d="M -14.2453 1.25 A 14.3 14.3 0 1 1 14.2453 1.25 M 10.7764 9.4 A 14.3 14.3 0 0 1 -10.7764 9.4"
+              />
+            </g>
+          </g>
+          <path class="ng-ray" d="M -36 0 L -17 -.9 L -3.6 0 L -17 .9 Z" />
+          <circle class="ng-core" r="1.55" />
+        </>
+      )
+    }
+  </g>
+</svg>
