@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Check & Build
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint, typecheck, Astro check & unit tests
+        run: pnpm check
+
+      - name: Build static site
+        run: pnpm build
+
+      - name: Verify static output and self-hosted fonts
+        run: |
+          test -f dist/index.html
+          test -f dist/zh/index.html
+          test -f dist/_headers
+          test "$(ls -1 dist/fonts/*.woff2 | wc -l)" -ge 12
+          ! grep -rq "googleapis\|gstatic" dist/

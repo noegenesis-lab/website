@@ -22,6 +22,10 @@ Concise module boundaries and dependency rules for the Astro static site.
   - `index.astro` (`en`, default locale) and `zh/index.astro` (`zh`), configured via [astro.config.mjs](../astro.config.mjs).
 - **Self-hosted font pipeline (`scripts/sync-fonts.mjs`, `public/fonts/`, `src/styles/fonts.css`)**:
   - `pnpm build && pnpm fonts:sync` extracts the exact character sets used across `src/i18n/content.ts` and built HTML pages (including `data-*` dynamic strings) into compact local WOFF2 subsets and emits `src/styles/fonts.css`.
+- **Deployment & CI (`public/_headers`, `.node-version`, `.github/workflows/ci.yml`)**:
+  - Deployed as a static site to Cloudflare Pages at `https://lab.noctisynth.org` (`pnpm build` → `dist/`, Node version pinned via `.node-version`).
+  - `public/_headers` configures security headers and cache policies (`immutable` for hashed `/_astro/*`, `stale-while-revalidate` for `/fonts/*`).
+  - `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build`, and output/self-hosted-font verification on pushes and pull requests to `main`.
 - **Tooling & ignored archives**:
   - Linting/formatting: [biome.json](../biome.json) (2-space indent, single quotes, `preset: "recommended"`).
   - Type checking: `tsrs --noEmit` plus `astro check` for `.astro` templates.

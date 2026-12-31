@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://noegenesis-lab.github.io',
+  site: 'https://lab.noctisynth.org',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'zh'],
