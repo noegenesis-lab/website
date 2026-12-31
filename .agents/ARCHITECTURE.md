@@ -20,6 +20,8 @@ Concise module boundaries and dependency rules for the Astro static site.
   - `ThreeCogs.astro`, `Manifesto.astro`, `Roadmap.astro`, `Footer.astro` are presentational sections consuming `SiteContent`.
 - **Pages (`src/pages/`)**:
   - `index.astro` (`en`, default locale) and `zh/index.astro` (`zh`), configured via [astro.config.mjs](../astro.config.mjs).
+- **Self-hosted font pipeline (`scripts/sync-fonts.mjs`, `public/fonts/`, `src/styles/fonts.css`)**:
+  - `pnpm build && pnpm fonts:sync` extracts the exact character sets used across `src/i18n/content.ts` and built HTML pages (including `data-*` dynamic strings) into compact local WOFF2 subsets and emits `src/styles/fonts.css`.
 - **Tooling & ignored archives**:
   - Linting/formatting: [biome.json](../biome.json) (2-space indent, single quotes, `preset: "recommended"`).
   - Type checking: `tsrs --noEmit` plus `astro check` for `.astro` templates.

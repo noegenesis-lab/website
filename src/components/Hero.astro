@@ -322,7 +322,7 @@ const taglineSentences = hero.tagline.includes('。')
           ctx.fillRect(nx - 3, ny - 3, 6, 6);
           ctx.strokeRect(nx - 3, ny - 3, 6, 6);
 
-          ctx.font = '400 10px "JetBrains Mono", monospace';
+          ctx.font = '400 10px "IBM Plex Mono", monospace';
           ctx.fillStyle = '#eceae4';
           const onRight = Math.cos(a) >= 0;
           ctx.textAlign = onRight ? 'left' : 'right';
@@ -392,6 +392,7 @@ const taglineSentences = hero.tagline.includes('。')
       } else {
         toggleBtn.textContent = `[${toggleBtn.dataset.labelResume || 'Resume'}]`;
         for (let i = 0; i < 32; i++) drawFrame(0.02);
+        document.fonts?.ready.then(() => drawFrame(0));
       }
     }
   }
